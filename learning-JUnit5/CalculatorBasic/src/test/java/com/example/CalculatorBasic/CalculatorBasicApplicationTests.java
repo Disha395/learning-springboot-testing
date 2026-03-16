@@ -1,9 +1,12 @@
 package com.example.CalculatorBasic;
 
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Test Math operations in Calculator class")
 class CalculatorBasicApplicationTests {
@@ -26,6 +29,13 @@ class CalculatorBasicApplicationTests {
 	@AfterAll
 	static void cleanup(){
 		System.out.println("Executing @AfterAll method");
+	}
+
+	public static Stream<Arguments> testIntegerSubtraction() {
+		return Stream.of(
+				Arguments.of(33, 1, 32),
+				Arguments.of(23, 1, 22)
+				);
 	}
 
 	@BeforeEach
@@ -75,21 +85,49 @@ class CalculatorBasicApplicationTests {
 
 	}
 
-	@DisplayName("Test 4-2 == 2")
-	@Test
-	void testIntegerSubtraction_WhenFourIsSubtractedByTwo_ShouldReturnTwo(){
-		System.out.println("Executing 4 - 2 == 2");
+	@ParameterizedTest
+	@ValueSource(strings = {"Rick" , "Morty"})
+	void valueSourceDemonstartion(String firstName){
+		System.out.println(firstName);
+		assertNotNull(firstName);
+	}
+
+	@DisplayName("Test integer subtraction")
+	@ParameterizedTest
+//	@MethodSource()
+//	@CsvSource( {"33, 3 , 30" ,
+//			"20, 3, 17"})
+
+	@CsvFileSource(resources = "/integerSubtraction.csv")
+	void testIntegerSubtraction(int a ,int b ,int expectedResult){
+		System.out.println("Executing " +  a + " - " + b + " = " + expectedResult);
 
 		//Arrange //Given
-		int a = 4;
-		int b = 2;
-		int expectedResult = 2;
+
 
 		//Act //When
 		int actualResult = calculator.integerSubtraction(a, b);
 
 		//Assert //Then
 		assertEquals(expectedResult, actualResult, "4 - 2 == 2");
+	}
+
+	@DisplayName("Test square root of -2")
+	@Test
+	void testIntegerSquareRoot_WhenMinusTwo_Should_ThrowIllegalArgumentException(){
+		System.out.println("Executing square root of -2");
+
+		//Arrange
+		int num = -2;
+		String expectedMessage = "Cannot find square root of negative numbers";
+
+		//Act and Assert
+		IllegalArgumentException actualException = assertThrows(IllegalArgumentException.class, () -> {
+					calculator.findSquareRoot(num);
+				}, "Square of negative number should throw illegal argument exception");
+
+		assertEquals(expectedMessage, actualException.getMessage(), "Unexpected Error msg");
+
 	}
 
 
